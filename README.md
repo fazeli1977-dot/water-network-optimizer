@@ -10,7 +10,7 @@ Developer: Alireza Sani · [alirezafazeli@live.com](mailto:alirezafazeli@live.co
 ## Features
 
 - Hazen-Williams head loss and velocity for each pipe
-- Discrete diameter selection inside a velocity band, 0.6 m/s to 2.5 m/s by default
+- Discrete diameter selection with velocity checks, 0.6 m/s to 2.5 m/s by default
 - CSV export of the sizing schedule
 - A command-line entry point and an importable package
 
@@ -48,15 +48,59 @@ python -m water_network_optimizer examples/sample_network.json --csv outputs/siz
 
 `--min-v` and `--max-v` change the allowable velocity band. The command prints total network length and total head loss, and writes the sizing table to the CSV path, creating parent directories if needed.
 
+For the included example, the CSV starts with:
+
+```csv
+Pipe ID,Design Flow (L/s),Optimal Diameter (mm),Velocity (m/s),Head Loss (m),Unit Loss (m/km),Status
+P-101,45.0,200.0,1.432,4.746,10.548,OK
+P-102,30.0,125.0,2.445,15.716,49.111,OK
+```
+
+### Input format
+
+The JSON input contains a `pipes` array. Each pipe requires an `id`, `length_m` in metres and `design_flow_lps` in litres per second. `from_node` and `to_node` are optional labels; `roughness_c` defaults to 130.
+
+```json
+{
+  "pipes": [
+    {
+      "id": "P-101",
+      "from_node": "Pump",
+      "to_node": "J-1",
+      "length_m": 450,
+      "design_flow_lps": 45,
+      "roughness_c": 130
+    }
+  ]
+}
+```
+
+### Python API
+
+```python
+from water_network_optimizer.models import PipeSegment
+from water_network_optimizer.optimizer import optimize_network
+
+pipe = PipeSegment(
+    id="P-101", from_node="Pump", to_node="J-1",
+    length_m=450, design_flow_lps=45, roughness_c=130,
+)
+result = optimize_network([pipe]).results[0]
+print(result.diameter_mm, result.velocity_mps, result.head_loss_m)
+# 200.0 1.432 4.746
+```
+
 ## Scope & Engineering Assumptions
 
-- **Steady-State Hazen-Williams Sizing:** Computes frictional head loss and selects discrete commercial pipe diameters within a target velocity band (`0.6-2.5 m/s` by default).
+- **Steady-State Hazen-Williams Sizing:** Selects the smallest listed diameter that meets the maximum velocity, then reports whether velocity falls below or above the target band (`0.6-2.5 m/s` by default). If no listed diameter meets the maximum, the largest is reported with a high-velocity warning.
 - **Not a Full Looped Solver:** Intended for preliminary pipe sizing and head-loss screening on defined pipe segments/flows, rather than full looped-network pressure balancing (e.g., EPANET) or transient/water-hammer analysis.
+- **Network total:** Total head loss is the sum across all listed segments, including branches. It is not necessarily the loss along a single flow path or the required pump head.
 - **Minor Losses & Fittings:** Local/fitting losses and elevation/pump-curve hydraulics are outside the current scope unless accounted for externally.
 
 ## Tests
 
 ```bash
+python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
