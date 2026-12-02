@@ -78,6 +78,10 @@ tests/
 - [ClimateLens](https://github.com/fazeli1977-dot/ClimateLens)
 - [SAR-MotionLens](https://github.com/fazeli1977-dot/SAR-MotionLens)
 
+## Collaboration and support
+
+For consulting, collaboration, or support options, see [Collaboration & Support](https://github.com/fazeli1977-dot/fazeli1977-dot/blob/main/SUPPORT.md).
+
 ## License
 
 MIT License. See [LICENSE](LICENSE).
