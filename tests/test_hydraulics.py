@@ -26,3 +26,30 @@ def test_oversized_flow_reports_nonzero_head_loss():
     d, v, hf = select_optimal_diameter(2000, 100)
     assert d == 500.0 and hf > 0
 
+
+@pytest.mark.parametrize(
+    "flow, diameter",
+    [(-0.1, 0.2), (0.1, 0.0), (float("nan"), 0.2)],
+)
+def test_flow_velocity_rejects_invalid_inputs(flow, diameter):
+    with pytest.raises(ValueError):
+        flow_velocity(flow, diameter)
+
+
+@pytest.mark.parametrize(
+    "flow, diameter, length, roughness",
+    [
+        (0.0, 0.0, 100.0, 130.0),
+        (0.1, 0.2, -1.0, 130.0),
+        (0.1, 0.2, 100.0, 0.0),
+    ],
+)
+def test_head_loss_rejects_invalid_inputs(flow, diameter, length, roughness):
+    with pytest.raises(ValueError):
+        head_loss_hazen_williams(flow, diameter, length, roughness)
+
+
+def test_diameter_selection_rejects_invalid_velocity_band():
+    with pytest.raises(ValueError, match="min_v must be less than or equal to max_v"):
+        select_optimal_diameter(40.0, 100.0, min_v=2.0, max_v=1.0)
+
