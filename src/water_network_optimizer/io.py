@@ -1,5 +1,6 @@
 ﻿import json
 import csv
+from pathlib import Path
 from typing import List
 from .models import PipeSegment, NetworkReport
 
@@ -19,6 +20,7 @@ def load_network_from_json(file_path: str) -> List[PipeSegment]:
     return segments
 
 def export_results_to_csv(report: NetworkReport, file_path: str) -> None:
+    Path(file_path).parent.mkdir(parents=True, exist_ok=True)
     with open(file_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(["Pipe ID", "Design Flow (L/s)", "Optimal Diameter (mm)", "Velocity (m/s)", "Head Loss (m)", "Unit Loss (m/km)", "Status"])

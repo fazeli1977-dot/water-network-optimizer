@@ -46,7 +46,7 @@ On Windows PowerShell, activate the environment with `.\.venv\Scripts\Activate.p
 python -m water_network_optimizer examples/sample_network.json --csv outputs/sizing_results.csv
 ```
 
-`--min-v` and `--max-v` change the allowable velocity band. The command prints total network length and total head loss, and writes the sizing table to the CSV path.
+`--min-v` and `--max-v` change the allowable velocity band. The command prints total network length and total head loss, and writes the sizing table to the CSV path, creating parent directories if needed.
 
 ## Scope & Engineering Assumptions
 
